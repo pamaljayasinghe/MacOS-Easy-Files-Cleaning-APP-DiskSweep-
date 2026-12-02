@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>DiskSweep</string>
+    <key>CFBundleDisplayName</key>
+    <string>DiskSweep</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.disksweep.app</string>
+    <key>CFBundleExecutable</key>
+    <string>DiskSweep</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>DiskSweep scans Downloads to show what is using space.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>DiskSweep scans the Desktop to find large files.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>DiskSweep scans Documents to find large and duplicate files.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>DiskSweep can scan external drives you choose.</string>
+</dict>
+</plist>
