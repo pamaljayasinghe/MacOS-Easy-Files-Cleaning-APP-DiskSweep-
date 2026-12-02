@@ -79,10 +79,28 @@ final class ScanSection: ObservableObject {
         if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
     }
 
-    func select(_ list: [FileItem]) { selection.formUnion(list.map(\.id)) }
+    /// Bulk selection never ticks a duplicate's suggested "KEEP" copy (tick it by hand if you really mean to).
+    func select(_ list: [FileItem]) { selection.formUnion(list.filter { !$0.isKeeper }.map(\.id)) }
 
     func invert(_ list: [FileItem]) {
-        for item in list { toggle(item) }
+        for item in list {
+            if selection.contains(item.id) { selection.remove(item.id) }
+            else if !item.isKeeper { selection.insert(item.id) }
+        }
+    }
+
+    /// Duplicate groups where every copy is selected (nothing would be left).
+    var fullySelectedGroups: [Int] {
+        let grouped = Dictionary(grouping: items.filter { $0.group != nil }, by: { $0.group! })
+        return grouped.filter { $0.value.allSatisfy { selection.contains($0.id) } }.keys.sorted()
+    }
+
+    /// Unticks one copy (the KEEP one if present) in every fully-selected duplicate group.
+    func keepOneCopyPerGroup() {
+        for g in fullySelectedGroups {
+            let copies = items.filter { $0.group == g }
+            if let keep = copies.first(where: \.isKeeper) ?? copies.first { selection.remove(keep.id) }
+        }
     }
 
     // MARK: Cleaning

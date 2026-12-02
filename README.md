@@ -4,6 +4,18 @@ DiskSweep is a free, native macOS app (built with SwiftUI) that shows what is fi
 
 Nothing is deleted until you **review** it. By default, files go to the **Trash**, so you can restore them.
 
+![DiskSweep overview](docs/screenshots/01-overview.png)
+
+<table>
+<tr>
+<td><img src="docs/screenshots/02-downloads-preview.png" alt="Hover preview in Downloads"></td>
+<td><img src="docs/screenshots/03-duplicates.png" alt="Duplicate finder"></td>
+<td><img src="docs/screenshots/04-review.png" alt="Review before cleaning"></td>
+</tr>
+</table>
+
+> Tested on an Intel MacBook. Apple Silicon (M-series) builds are included but not yet tested on real hardware. Feedback is welcome!
+
 ---
 
 ## Features
@@ -14,7 +26,7 @@ Nothing is deleted until you **review** it. By default, files go to the **Trash*
 | **Large Files** | Biggest files in your home folder or any folder you choose (≥ 10 MB … ≥ 1 GB) |
 | **Downloads** | Everything in `~/Downloads` with sizes. Filter by "added over 1 week / 1 month / 3 months / 1 year ago" |
 | **Caches & Junk** | App caches, logs, Trash, Xcode DerivedData / DeviceSupport / Archives, Simulator caches, npm / Yarn / Gradle / CocoaPods / Unity caches, Mail downloads, iPhone backups |
-| **Duplicates** | Files with identical content (SHA-256 compared). The oldest copy is marked **KEEP** |
+| **Duplicates** | Files with identical content (SHA-256 compared). The oldest copy is marked **KEEP** and is never ticked by bulk selection. Project internals (`.git`, `node_modules`, `venv`…) are skipped |
 
 - **Hover preview**: move the mouse over any file to see a large preview on the right. Images and video frames show directly, and videos can play muted.
 - **Filter and select by kind**: Images, Videos, Audio, Documents, Archives, Installers & Apps, Developer, Caches, Folders. The **Select** menu picks every item of one kind, safe items only, or extra duplicate copies.

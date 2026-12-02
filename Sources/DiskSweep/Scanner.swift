@@ -73,6 +73,9 @@ enum Scanner {
         if libraryPackageExts.contains(url.pathExtension.lowercased()) {
             item.risky = true
             item.note = "App library — clean it up from inside its app instead"
+        } else if let folder = url.pathComponents.first(where: { projectInternalFolders.contains($0) }) {
+            item.risky = true
+            item.note = "Inside a project's \(folder) folder — deleting it can break the project"
         } else if url.path.hasPrefix(home.path + "/Library/") {
             item.risky = true
             item.note = "Inside ~/Library — may be app data"
@@ -84,7 +87,11 @@ enum Scanner {
 
     /// Walks a folder tree, skipping the Trash, system folders and (optionally) ~/Library.
     /// Packages (.app, .photoslibrary …) are reported once and not descended into.
-    static func walk(root: URL, includeLibrary: Bool, progress: Progress, visit: (URL, URLResourceValues) -> Void) {
+    /// Project internals: deleting single files inside these breaks the project (e.g. git pack files).
+    static let projectInternalFolders: Set<String> = [".git", "node_modules", ".venv", "venv", "Pods", "__pycache__", ".svn", ".hg"]
+
+    static func walk(root: URL, includeLibrary: Bool, skipProjectInternals: Bool = false,
+                     progress: Progress, visit: (URL, URLResourceValues) -> Void) {
         let libraryPath = home.appendingPathComponent("Library").path
         let trashPath = home.appendingPathComponent(".Trash").path
         guard let e = fm.enumerator(at: root, includingPropertiesForKeys: Array(keys), options: [.skipsPackageDescendants],
@@ -100,7 +107,8 @@ enum Scanner {
                 guard let v = try? url.resourceValues(forKeys: keys), v.isSymbolicLink != true else { return }
                 if v.isDirectory == true && v.isPackage != true {
                     let p = url.path
-                    if p == trashPath || (!includeLibrary && p == libraryPath) || skippedSystemPaths.contains(p) {
+                    if p == trashPath || (!includeLibrary && p == libraryPath) || skippedSystemPaths.contains(p)
+                        || (skipProjectInternals && projectInternalFolders.contains(url.lastPathComponent)) {
                         e.skipDescendants()
                     }
                     return
@@ -228,7 +236,7 @@ enum Scanner {
 
     static func scanDuplicates(root: URL, minSize: Int64, includeLibrary: Bool, progress: Progress) -> [FileItem] {
         var bySize: [Int64: [(URL, URLResourceValues)]] = [:]
-        walk(root: root, includeLibrary: includeLibrary, progress: progress) { url, v in
+        walk(root: root, includeLibrary: includeLibrary, skipProjectInternals: true, progress: progress) { url, v in
             guard v.isRegularFile == true, let s = v.fileSize, Int64(s) >= minSize else { return }
             bySize[Int64(s), default: []].append((url, v))
         }

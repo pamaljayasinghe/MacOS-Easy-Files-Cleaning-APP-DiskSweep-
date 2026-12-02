@@ -64,7 +64,7 @@ struct FileBrowserView<Controls: View>: View {
         }
         .navigationTitle(title)
         .sheet(isPresented: $showReview) {
-            ReviewSheet(items: section.selectedItems) { permanently in
+            ReviewSheet(section: section) { permanently in
                 Task { @MainActor in
                     let outcome = await store.clean(section, permanently: permanently)
                     resultMessage = outcome.summary(permanently: permanently)
@@ -320,11 +320,13 @@ struct FileRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(1)
             Label(item.category.rawValue, systemImage: item.category.symbol)
                 .font(.caption)
+                .lineLimit(1)
                 .foregroundStyle(item.category.color)
-                .frame(width: 130, alignment: .leading)
+                .frame(width: 125, alignment: .leading)
             Text(item.date?.formatted(date: .abbreviated, time: .omitted) ?? "—")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -2,8 +2,10 @@ import SwiftUI
 
 /// Shown before anything is removed: what, how big, warnings, and Trash vs permanent.
 struct ReviewSheet: View {
-    let items: [FileItem]
+    @ObservedObject var section: ScanSection
     let onConfirm: (Bool) -> Void
+
+    private var items: [FileItem] { section.selectedItems }
 
     @Environment(\.dismiss) private var dismiss
     @State private var permanently = false
@@ -28,12 +30,30 @@ struct ReviewSheet: View {
                 let s = items.filter { $0.category == c }.reduce(0) { $0 + $1.size }
                 return s > 0 ? (c, s) : nil
             }
-            HStack(spacing: 14) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 175), alignment: .leading)], alignment: .leading, spacing: 6) {
                 ForEach(kinds, id: \.0) { k in
-                    Label("\(k.0.rawValue) \(k.1.bytes)", systemImage: k.0.symbol)
-                        .font(.caption)
-                        .foregroundStyle(k.0.color)
+                    Label {
+                        Text(k.0.rawValue).foregroundColor(k.0.color)
+                            + Text("  \(k.1.bytes)").foregroundColor(.secondary)
+                    } icon: {
+                        Image(systemName: k.0.symbol).foregroundStyle(k.0.color)
+                    }
+                    .font(.callout)
+                    .lineLimit(1)
                 }
+            }
+
+            let fullGroups = section.fullySelectedGroups
+            if !fullGroups.isEmpty {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.red)
+                    Text("Every copy is selected in \(fullGroups.count) duplicate group(s), so no copy of those files would be left.")
+                        .font(.callout)
+                    Spacer(minLength: 0)
+                    Button("Keep One Copy of Each") { section.keepOneCopyPerGroup() }
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.red.opacity(0.14)))
             }
 
             if !risky.isEmpty {
@@ -76,7 +96,9 @@ struct ReviewSheet: View {
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button(permanently ? "Delete Permanently" : "Move to Trash") {
-                    if permanently {
+                    if items.isEmpty {
+                        dismiss()
+                    } else if permanently {
                         askPermanent = true
                     } else {
                         onConfirm(false)
